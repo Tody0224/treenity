@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
-	"parse"
+	"treenity/internal/parse"
 )
 
 func main() {
@@ -12,10 +12,14 @@ func main() {
 	var command *parse.Command
 	args = os.Args[1:]
 
-	command = parse.CreateCommand(args)
+	command, err := parse.Treadmill(args)
 
-	fmt.Print(command.Ipc_identifier)
-	fmt.Print(command.Request)
-	fmt.Print(command.Arguments)
+	if err != nil {
+		fmt.Print("faz o L")
+		os.Exit(1)
+	}
+	fmt.Println(command.Ipc_identifier)
+	fmt.Println(command.Request)
+	fmt.Println(command.Arguments)
 
 }
