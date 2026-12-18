@@ -10,6 +10,10 @@ func ValidateCommand(args []string) (bool, string) {
 	var arguments []string
 	var valid_requests map[string]int
 
+	if len(args) < 2 {
+		return false, "Wrong Usage!\nExample: ./client <ipc identifier> <command> <commang arguments> <flag> <flag arguments>\n"
+	}
+
 	valid_requests = map[string]int{
 
 		"create":    1,
