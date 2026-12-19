@@ -15,7 +15,7 @@ func main() {
 	command, err := parse.Treadmill(args)
 
 	if err != nil {
-		fmt.Print("faz o L")
+		fmt.Print(err)
 		os.Exit(1)
 	}
 	fmt.Println(command.Ipc_identifier)
