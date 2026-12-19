@@ -2,6 +2,7 @@ package parse
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -15,6 +16,7 @@ func ValidateCommand(args []string) (bool, string) {
 	var flag_n_arguments []string
 	var valid_flags map[string]int
 	var flag string
+	var flags_detected []string
 
 	valid_requests = map[string]int{
 
@@ -73,20 +75,33 @@ func ValidateCommand(args []string) (bool, string) {
 					if !ok {
 						return false, "Invalid flag!!!!!"
 					}
-					if !strings.HasPrefix(flag_n_arguments[j], "--") {
-						if flag == "--raw" {
-							return false, "'--raw' takes no arguments!!!"
+					if j < len(flag_n_arguments) {
+						if !strings.HasPrefix(flag_n_arguments[j], "--") {
+							if flag == "--raw" {
+								return false, "'--raw' takes no arguments!!!"
+							}
+						} else {
+							if flag != "--raw" {
+								return false, fmt.Sprintf("Missing arguments for %q flag", flag)
+							}
 						}
 					} else {
 						if flag != "--raw" {
 							return false, fmt.Sprintf("Missing arguments for %q flag", flag)
 						}
 					}
+					if slices.Contains(flags_detected, flag) {
+						return false, fmt.Sprintf("Duplicated %q flag", flag)
+					}
+					flags_detected = append(flags_detected, flag)
 					i++
 				} else {
-					if !strings.HasPrefix(flag_n_arguments[j], "--") {
-						return false, "Too many arguments for flag!!"
+					if j < len(flag_n_arguments) {
+						if !strings.HasPrefix(flag_n_arguments[j], "--") {
+							return false, "Too many arguments for flag!!"
+						}
 					}
+					i++
 				}
 			}
 
