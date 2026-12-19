@@ -18,8 +18,9 @@ func main() {
 		fmt.Print(err)
 		os.Exit(1)
 	}
-	fmt.Println(command.Ipc_identifier)
-	fmt.Println(command.Request)
-	fmt.Println(command.Arguments)
+	fmt.Printf("Ipc Identifier: %s\nRequest: %s\nArguments: %q\n\n", &command.Ipc_identifier, &command.Request, &command.Arguments)
+	for i, flag := range command.Flags {
+		fmt.Printf("Flag %d: %q\nArgument: %q\n\n", (i + 1), &flag.Request, &flag.Argument)
+	}
 
 }
