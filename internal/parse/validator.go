@@ -3,7 +3,6 @@ package parse
 import (
 	"fmt"
 	"slices"
-	"strings"
 )
 
 func ValidateCommand(args []string) (bool, string) {
@@ -12,27 +11,9 @@ func ValidateCommand(args []string) (bool, string) {
 	var j int
 	var request string
 	var arguments []string
-	var valid_requests map[string]int
 	var flag_n_arguments []string
-	var valid_flags map[string]int
 	var flag string
 	var flags_detected []string
-
-	valid_requests = map[string]int{
-
-		"create":    1,
-		"list":      0,
-		"produce":   1,
-		"subscribe": 2,
-		"info":      1,
-	}
-
-	valid_flags = map[string]int{
-
-		"--raw":    0,
-		"--prefix": 1,
-		"--offset": 1,
-	}
 
 	if len(args) == 0 {
 		return false, "No Command Given\nExample: ./client <ipc identifier> <command> <command arguments> <flag> <flag arguments>\n"
@@ -40,22 +21,22 @@ func ValidateCommand(args []string) (bool, string) {
 
 	request = args[0]
 
-	_, ok := valid_requests[request]
+	ok, arg_count := GetRequestInfo(request)
 	if !ok {
 		return false, "Invalid request!!!!!"
 	}
 
 	for _, arg := range args[1:] {
 
-		if strings.HasPrefix(arg, "--") {
+		if IsFlag(arg) {
 			break
 		} else {
 			arguments = append(arguments, arg)
 		}
 	}
 
-	if len(arguments) != valid_requests[request] {
-		return false, fmt.Sprintf("%q resquest only takes %d arguments!!!", request, valid_requests[request])
+	if len(arguments) != arg_count {
+		return false, fmt.Sprintf("%q resquest only takes %d arguments!!!", request, arg_count)
 	}
 
 	flag_n_arguments = args[(1 + len(arguments)):]
@@ -69,24 +50,23 @@ func ValidateCommand(args []string) (bool, string) {
 
 				j = i + 1
 				flag = flag_n_arguments[i]
-				if strings.HasPrefix(flag, "--") {
+				if IsFlag(flag) {
 
-					_, ok := valid_flags[flag]
-					if !ok {
+					if GetFlagInfo(flag) == 0 {
 						return false, "Invalid flag!!!!!"
 					}
 					if j < len(flag_n_arguments) {
-						if !strings.HasPrefix(flag_n_arguments[j], "--") {
-							if flag == "--raw" {
+						if !IsFlag(flag_n_arguments[j]) {
+							if GetFlagInfo(flag) == 1 {
 								return false, "'--raw' takes no arguments!!!"
 							}
 						} else {
-							if flag != "--raw" {
+							if GetFlagInfo(flag) == 2 {
 								return false, fmt.Sprintf("Missing arguments for %q flag", flag)
 							}
 						}
 					} else {
-						if flag != "--raw" {
+						if GetFlagInfo(flag) == 2 {
 							return false, fmt.Sprintf("Missing arguments for %q flag", flag)
 						}
 					}
@@ -97,7 +77,7 @@ func ValidateCommand(args []string) (bool, string) {
 					i++
 				} else {
 					if j < len(flag_n_arguments) {
-						if !strings.HasPrefix(flag_n_arguments[j], "--") {
+						if !IsFlag(flag_n_arguments[j]) {
 							return false, "Too many arguments for flag!!"
 						}
 					}
