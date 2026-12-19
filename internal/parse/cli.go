@@ -37,18 +37,51 @@ func CreateCommand(ipc_identifier string, request string, arguments []string, fl
 
 }
 
+func GetArguments(args []string) []string {
+
+	var i int
+
+	i = 0
+	for i < len(args) && !IsFlag(args[i]) {
+		i++
+	}
+	return args[:i]
+}
+
+func GetFlags(args []string) []Flag {
+
+	var i int
+	var flag string
+	var flags []Flag
+
+	i = 0
+	for i < len(args) && !IsFlag(args[i]) {
+		i++
+	}
+
+	for i < len(args) {
+		flag = args[i]
+		if args[i] == "--raw" {
+			flags = append(flags, CreateFlag(flag, ""))
+		} else {
+			i++
+			flags = append(flags, CreateFlag(flag, args[i]))
+		}
+		i++
+	}
+
+	return flags
+}
+
 func Treadmill(argv []string) (*Command, error) {
 
 	var (
-		i                int
-		result           bool
-		ipc_identifier   string
-		request          string
-		msg              string
-		flag             string
-		arguments        []string
-		flag_n_arguments []string
-		flags            []Flag
+		result         bool
+		msg            string
+		ipc_identifier string
+		request        string
+		arguments      []string
+		flags          []Flag
 	)
 
 	result, msg = ValidateCommand(argv[1:])
@@ -58,25 +91,10 @@ func Treadmill(argv []string) (*Command, error) {
 		return nil, errors.New(msg)
 	}
 
-	for !IsFlag(argv[i]) && i < len(argv) {
-		i++
-	}
 	ipc_identifier = argv[0]
 	request = argv[1]
-	arguments = argv[2:i]
-	flag_n_arguments = argv[i:]
-
-	i = 0
-	for i < len(flag_n_arguments) {
-		flag = flag_n_arguments[i]
-		if GetFlagInfo(flag) == 1 {
-			flags = append(flags, CreateFlag(flag, ""))
-		} else {
-			i++
-			flags = append(flags, CreateFlag(flag, flag_n_arguments[i]))
-		}
-		i++
-	}
+	arguments = GetArguments(argv[2:])
+	flags = GetFlags(argv)
 
 	return CreateCommand(ipc_identifier, request, arguments, flags), nil
 }
