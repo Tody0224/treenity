@@ -73,9 +73,15 @@ func ValidateCommand(args []string) (bool, string) {
 					if !ok {
 						return false, "Invalid flag!!!!!"
 					}
-					if !strings.HasPrefix(flag_n_arguments[j], "--") {
-						if flag == "--raw" {
-							return false, "'--raw' takes no arguments!!!"
+					if j < len(flag_n_arguments) {
+						if !strings.HasPrefix(flag_n_arguments[j], "--") {
+							if flag == "--raw" {
+								return false, "'--raw' takes no arguments!!!"
+							}
+						} else {
+							if flag != "--raw" {
+								return false, fmt.Sprintf("Missing arguments for %q flag", flag)
+							}
 						}
 					} else {
 						if flag != "--raw" {
@@ -84,9 +90,12 @@ func ValidateCommand(args []string) (bool, string) {
 					}
 					i++
 				} else {
-					if !strings.HasPrefix(flag_n_arguments[j], "--") {
-						return false, "Too many arguments for flag!!"
+					if j < len(flag_n_arguments) {
+						if !strings.HasPrefix(flag_n_arguments[j], "--") {
+							return false, "Too many arguments for flag!!"
+						}
 					}
+					i++
 				}
 			}
 
