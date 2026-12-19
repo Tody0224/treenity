@@ -2,6 +2,7 @@ package parse
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -15,6 +16,7 @@ func ValidateCommand(args []string) (bool, string) {
 	var flag_n_arguments []string
 	var valid_flags map[string]int
 	var flag string
+	var flags_detected []string
 
 	valid_requests = map[string]int{
 
@@ -88,6 +90,10 @@ func ValidateCommand(args []string) (bool, string) {
 							return false, fmt.Sprintf("Missing arguments for %q flag", flag)
 						}
 					}
+					if slices.Contains(flags_detected, flag) {
+						return false, fmt.Sprintf("Duplicated %q flag", flag)
+					}
+					flags_detected = append(flags_detected, flag)
 					i++
 				} else {
 					if j < len(flag_n_arguments) {
