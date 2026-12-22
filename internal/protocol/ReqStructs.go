@@ -1,7 +1,7 @@
 package protocol
 
 type Frame struct {
-	Type    uint8
+	ReqType uint8
 	Payload []byte
 }
 
